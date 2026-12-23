@@ -98,7 +98,7 @@ function renderProducts() {
   products.forEach(product => {
     const row = document.createElement("div");
     row.className = `product-row${product.checked ? " checked" : ""}`;
-    row.innerHTML = `<span class="checkmark">${product.checked ? "✓" : ""}</span><span class="product-copy"><span class="product-name">${escapeHTML(product.name)}</span><span class="product-category">${escapeHTML(product.category || "Pozostałe")}</span></span><button class="product-menu" aria-label="Edytuj produkt">···</button>`;
+    row.innerHTML = `<span class="checkmark">${product.checked ? "✓" : ""}</span><span class="product-copy"><span class="product-name">${escapeHTML(product.name)} <span class="product-quantity">${escapeHTML(formatQuantity(product))}</span></span><span class="product-category">${escapeHTML(product.category || "Pozostałe")}</span></span><button class="product-menu" aria-label="Edytuj produkt">···</button>`;
     row.addEventListener("click", event => {
       if (suppressNextClick) { suppressNextClick = false; return; }
       if (event.target.closest(".product-menu")) return;
@@ -114,16 +114,27 @@ function renderProducts() {
   $("clearCheckedBtn").disabled = checked === 0;
   $("clearCheckedBtn").style.opacity = checked === 0 ? ".4" : "1";
 }
+function formatQuantity(product) {
+  const quantity = product.quantity ?? 1;
+  const unit = product.unit || "szt.";
+  return `${quantity} ${unit}`;
+}
 function addProduct() {
   const input = $("productInput"), name = input.value.trim();
   if (!name || !currentList()) return;
-  currentList().products.push({ id: uid(), name, category: guessCategory(name), checked: false });
-  input.value = ""; saveData(); renderProducts(); input.focus();
+  const quantityInput = $("productQuantity");
+  const quantity = Number(quantityInput.value);
+  if (!Number.isFinite(quantity) || quantity <= 0) { toast("Podaj prawidłową ilość"); quantityInput.focus(); return; }
+  currentList().products.push({ id: uid(), name, quantity, unit: $("productUnit").value, category: guessCategory(name), checked: false });
+  input.value = ""; quantityInput.value = "1"; $("productUnit").value = "szt.";
+  saveData(); renderProducts(); input.focus();
 }
 function editProduct(id) {
   const product = currentList()?.products.find(p => p.id === id); if (!product) return;
   editingProductId = id;
   $("editProductName").value = product.name;
+  $("editProductQuantity").value = product.quantity ?? 1;
+  $("editProductUnit").value = product.unit || "szt.";
   $("editProductCategory").innerHTML = allCategories().map(category => `<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`).join("");
   $("editProductCategory").value = product.category;
   $("productDialog").showModal();
@@ -131,7 +142,9 @@ function editProduct(id) {
 function saveProductEdit() {
   const product = currentList()?.products.find(p => p.id === editingProductId); if (!product) return;
   const name = $("editProductName").value.trim(); if (!name) return;
-  product.name = name; product.category = $("editProductCategory").value;
+  const quantity = Number($("editProductQuantity").value);
+  if (!Number.isFinite(quantity) || quantity <= 0) { toast("Podaj prawidłową ilość"); $("editProductQuantity").focus(); return; }
+  product.name = name; product.quantity = quantity; product.unit = $("editProductUnit").value; product.category = $("editProductCategory").value;
   saveData(); renderProducts(); $("productDialog").close();
 }
 function deleteProduct() {

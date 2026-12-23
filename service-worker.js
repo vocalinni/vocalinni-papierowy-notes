@@ -1,10 +1,11 @@
-const CACHE_NAME = "papierowy-notes-v3";
+const CACHE_NAME = "papierowy-notes-v4";
 const ASSETS = [
   "./",
   "./index.html",
   "./style.css",
   "./app.js",
-  "./manifest.webmanifest"
+  "./manifest.webmanifest",
+  "./icons/papierowy-notes.svg"
 ];
 
 self.addEventListener("install", event => {

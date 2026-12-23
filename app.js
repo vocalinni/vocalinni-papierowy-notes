@@ -98,7 +98,7 @@ function renderProducts() {
   products.forEach(product => {
     const row = document.createElement("div");
     row.className = `product-row${product.checked ? " checked" : ""}`;
-    row.innerHTML = `<span class="checkmark">${product.checked ? "✓" : ""}</span><span class="product-copy"><span class="product-name">${escapeHTML(product.name)} <span class="product-quantity">${escapeHTML(formatQuantity(product))}</span></span><span class="product-category">${escapeHTML(product.category || "Pozostałe")}</span></span><button class="product-menu" aria-label="Edytuj produkt">···</button>`;
+    row.innerHTML = `<span class="checkmark">${product.checked ? "✓" : ""}</span><span class="product-copy"><span class="product-name">${escapeHTML(product.name)}</span><span class="product-quantity">${escapeHTML(formatQuantity(product))}</span><span class="product-category">${escapeHTML(product.category || "Pozostałe")}</span></span><button class="product-menu" aria-label="Edytuj produkt">···</button>`;
     row.addEventListener("click", event => {
       if (suppressNextClick) { suppressNextClick = false; return; }
       if (event.target.closest(".product-menu")) return;

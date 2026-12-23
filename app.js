@@ -66,7 +66,6 @@ function renderLists() {
     remove.addEventListener("click", () => {
       if (!confirm(`Usunąć listę „${list.name}” wraz z produktami?`)) return;
       data.lists = data.lists.filter(item => item.id !== list.id);
-      if (!data.lists.length) data.lists.push({ id: uid(), name: "Zakupy", products: [] });
       saveData(); renderLists(); toast("Lista usunięta");
     });
     wrap.append(card, remove);

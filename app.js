@@ -10,7 +10,6 @@ const CATEGORY_RULES = [
   ["Przekąski", ["czekolad", "chips", "ciast", "baton", "orzech", "palusz"]]
 ];
 
-let data = loadData();
 let currentListId = null;
 let previousView = "listsView";
 let editingProductId = null;
@@ -20,6 +19,8 @@ let suppressNextClick = false;
 
 const $ = id => document.getElementById(id);
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
+
+let data = loadData();
 function loadData() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
